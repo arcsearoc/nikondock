@@ -1,12 +1,12 @@
 services:
   nikondock:
     container_name: nikondock
-    image: ghcr.io/xiaohei/nikondock:1.0.0
+    image: ghcr.io/arcsearoc/nikondock:1.0.0
     ports:
       - "${APP_PORT}:8080"
     restart: always
     environment:
-      - TZ=${TIME_ZONE}
+      - TZ=${TIME_ZONE:-Asia/Shanghai}
       - NIKONDOCK_DEDUPE=true
     volumes:
       # 照片库落在 data-share 共享目录（TRIM_DATA_SHARE_PATHS 由 fnOS 注入），

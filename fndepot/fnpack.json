@@ -3,7 +3,7 @@
   "source_info": {
     "name": "NikonDock 应用源",
     "author": "xiaohei",
-    "homepage": "https://github.com/xiaohei/飞牛-插件",
+    "homepage": "https://github.com/arcsearoc/nikondock",
     "description": "尼康相机照片导入飞牛 fnOS 的第三方应用源。"
   },
   "apps": {
@@ -17,9 +17,9 @@
         "照片工具"
       ],
       "icon_url": "./nikondock/ICON.PNG",
-      "bug_report_url": "https://github.com/xiaohei/飞牛-插件/issues",
+      "bug_report_url": "https://github.com/arcsearoc/nikondock/issues",
       "maintainer": "xiaohei",
-      "maintainer_url": "https://github.com/xiaohei/飞牛-插件",
+      "maintainer_url": "https://github.com/arcsearoc/nikondock",
       "run_as": "package",
       "install_type": "",
       "is_docker": true,
@@ -36,7 +36,7 @@
         }
       },
       "distributor": "xiaohei",
-      "distributor_url": "https://github.com/xiaohei/飞牛-插件"
+      "distributor_url": "https://github.com/arcsearoc/nikondock"
     }
   }
 }

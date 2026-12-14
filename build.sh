@@ -20,7 +20,7 @@ APP_DIR="$ROOT/nikondock"
 SRC_DIR="$ROOT/src"
 
 VERSION="$(grep -E '^version' "$APP_DIR/manifest" | head -1 | sed 's/.*= *//')"
-IMAGE="ghcr.io/xiaohei/nikondock"
+IMAGE="ghcr.io/arcsearoc/nikondock"
 
 log() { printf '\033[1;34m==>\033[0m %s\n' "$*"; }
 
