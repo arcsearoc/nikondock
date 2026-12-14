@@ -1,0 +1,7 @@
+#!/bin/bash
+
+### This script is called before the user change environment variables in application setting page.
+###
+### 配置变更生效由 cmd/main 负责（root 运行、可操作 docker），
+### 这里保持无操作。
+exit 0

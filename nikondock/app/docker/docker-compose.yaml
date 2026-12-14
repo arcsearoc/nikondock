@@ -1,0 +1,29 @@
+services:
+  nikondock:
+    container_name: nikondock
+    image: ghcr.io/xiaohei/nikondock:1.0.0
+    ports:
+      - "${APP_PORT}:8080"
+    restart: always
+    environment:
+      - TZ=${TIME_ZONE}
+      - NIKONDOCK_DEDUPE=true
+    volumes:
+      # 照片库落在 data-share 共享目录（TRIM_DATA_SHARE_PATHS 由 fnOS 注入），
+      # 用户在文件管理器中可直接看到 年/月 归档结构。
+      - "${TRIM_DATA_SHARE_PATHS}:/data/library"
+      # 应用运行数据（去重索引、导入记录、缩略图缓存）。
+      - "${TRIM_PKGVAR}/data:/var/lib/nikondock"
+      # USB/MTP 与读卡器直通（只读）：
+      #   - /run/media, /media: fnOS/udisks 的可移动设备挂载点
+      #   - /mnt: fnOS 外部存储/网络挂载的常见位置
+      # 容器内以只读方式浏览并「移动」到照片库（move 实为 copy+remove 语义，
+      # 源在只读文件系统上时后端自动退化为保留源文件）。
+      - "/run/media:/run/media:ro"
+      - "/media:/media:ro"
+      - "/mnt:/mnt/host:ro"
+    # privileged + USB 总线透传：相机 USB 直连（MTP/PTP）时，
+    # 容器内可见 /dev/bus/usb，可用 gphoto2/libmtp 直接读取相机。
+    devices:
+      - "/dev/bus/usb:/dev/bus/usb"
+    privileged: true

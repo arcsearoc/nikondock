@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NikonDock · 尼康照片导入</title>
+<link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+<header>
+  <div class="brand">
+    <span class="logo">◉</span>
+    <div>
+      <h1>NikonDock</h1>
+      <p class="sub">尼康相机照片 → 飞牛 NAS 照片库</p>
+    </div>
+  </div>
+  <nav class="tabs">
+    <button class="tab active" data-tab="import">导入照片</button>
+    <button class="tab" data-tab="library">照片库</button>
+    <button class="tab" data-tab="jobs">导入记录</button>
+    <button class="tab" data-tab="settings">设置</button>
+  </nav>
+  <div class="head-status" id="head-status"></div>
+</header>
+
+<main>
+  <!-- ============ 导入 ============ -->
+  <section class="panel" id="tab-import">
+    <div class="grid-2">
+      <div class="card">
+        <h2>1 · 选择照片来源</h2>
+        <p class="hint">相机 USB 连到 NAS 后会在下方出现（MTP）；SD 卡经读卡器插入也会出现。也可手动上传。</p>
+        <div id="source-list" class="source-list"><p class="hint">正在探测…</p></div>
+        <div class="row">
+          <button id="btn-refresh-sources" class="btn ghost">重新探测</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>2 · 预览与导入</h2>
+        <div id="preview-area" class="preview">
+          <p class="hint empty">先在左侧选择来源</p>
+        </div>
+        <div id="import-controls" class="import-controls" hidden>
+          <label class="check">
+            <input type="checkbox" id="opt-dedupe" checked />
+            去重（拍摄时间+大小一致则跳过）
+          </label>
+          <label class="check">
+            <input type="checkbox" id="opt-select-all" checked />
+            全选文件
+          </label>
+          <div class="row">
+            <span id="import-summary" class="hint"></span>
+            <button id="btn-import" class="btn primary">开始导入</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>3 · 直接上传（手机 / 电脑）</h2>
+      <p class="hint">尼康 Z6/Z7/Z8/Z9/f 系列可在相机里用「尼康 Image Sport」或 Wi-Fi 传到手机，再由手机上传；电脑端可直接拖入照片。也可以直接把 SD 卡里的文件拖进来。</p>
+      <div id="dropzone" class="dropzone">
+        <input type="file" id="file-input" multiple
+               accept=".nef,.nrw,.jpg,.jpeg,.tif,.tiff,.mov,.mp4,.png,.heif,.nif,.rw2,.arw,.orf,.raf,.dng" hidden />
+        <p>拖拽照片到这里，或 <button class="btn ghost" id="btn-pick">选择文件</button></p>
+        <ul id="upload-queue" class="upload-queue"></ul>
+      </div>
+      <div class="row" id="upload-actions" hidden>
+        <span id="upload-summary" class="hint"></span>
+        <button id="btn-upload" class="btn primary">上传并导入</button>
+      </div>
+    </div>
+
+    <div class="card" id="active-job-card" hidden>
+      <h2>进行中的任务</h2>
+      <div id="active-job"></div>
+    </div>
+  </section>
+
+  <!-- ============ 照片库 ============ -->
+  <section class="panel" id="tab-library" hidden>
+    <div class="card">
+      <h2>照片库</h2>
+      <p class="hint">按拍摄时间自动归档为 <code>年/月</code> 目录。库目录：<code id="lib-path"></code></p>
+      <div class="row">
+        <select id="lib-year"></select>
+        <select id="lib-month"><option value="">全部月份</option></select>
+        <span id="lib-stats" class="hint"></span>
+      </div>
+      <div id="lib-grid" class="grid"></div>
+    </div>
+  </section>
+
+  <!-- ============ 记录 ============ -->
+  <section class="panel" id="tab-jobs" hidden>
+    <div class="card">
+      <h2>导入记录</h2>
+      <div id="jobs-list"></div>
+    </div>
+  </section>
+
+  <!-- ============ 设置 ============ -->
+  <section class="panel" id="tab-settings" hidden>
+    <div class="card">
+      <h2>环境与诊断</h2>
+      <table class="kv" id="settings-table"></table>
+      <h2>使用说明</h2>
+      <div class="help">
+        <h3>方式一：USB 直连（MTP）</h3>
+        <p>相机开机 → USB 线连到 NAS USB 口 → 相机菜单选择 USB 模式为 <b>MTP/PTP</b>（尼康机型默认即 MTP）。飞牛会把设备挂载进容器（需要应用在「USB 设备」中授权，或 compose 使用 privileged），本应用即可在左侧列出相机目录并导入。</p>
+        <h3>方式二：SD 卡读卡器（推荐）</h3>
+        <p>SD 卡插入读卡器连到 NAS，飞牛自动挂载到 <code>/vol*</code> 下。应用会探测常见挂载点。速度最稳、兼容性最好，RAW 大文件推荐。</p>
+        <h3>方式三：手机 / 电脑上传</h3>
+        <p>浏览器打开本应用 → 拖入照片 → 自动按 EXIF 拍摄时间归档。尼康相机可用「尼康 Image Sport」App 经 Wi-Fi 先传到手机再上传。</p>
+        <h3>去重规则</h3>
+        <p>以「拍摄时间 + 文件字节大小」为指纹。同一张卡重复导入、或相机内复制过的文件会被跳过。指纹记录保存在应用数据目录 <code>nikondock.json</code>。</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="toast" class="toast" hidden></div>
+<script src="/static/app.js"></script>
+</body>
+</html>

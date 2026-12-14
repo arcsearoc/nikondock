@@ -1,0 +1,41 @@
+#!/bin/bash
+
+### This script is called after the user uninstalls the application.
+###
+### 平台保留 TRIM_PKGVAR / TRIM_PKGHOME 这两个目录本身，应用只删除**自己创建的数据内容**。
+### 共享目录 nikondock 由 data-share 管理（平台随应用卸载处理），这里只清理
+### 应用数据目录内容（去重索引、导入记录、缩略图缓存）。
+
+delete_contents() {
+    local d="$1"
+    [ -n "$d" ] || return 0
+    [ -d "$d" ] || return 0
+    rm -rf "$d"/* "$d"/.[!.]* 2>/dev/null
+    local left
+    left="$(ls -A "$d" 2>/dev/null | wc -l | tr -d ' ')"
+    if [ "${left:-0}" != "0" ]; then
+        echo "RESIDUAL_COUNT=$left in $d"
+        ls -A "$d" 2>/dev/null | head -3 | while read -r f; do
+            echo "RESIDUAL_SAMPLE=$d/$f"
+        done
+        return 1
+    fi
+    return 0
+}
+
+if [ "$wizard_data_action" = "delete" ]; then
+    echo "Deleting application data..."
+    for d in "${TRIM_PKGVAR:-}" "${TRIM_PKGHOME:-}"; do
+        [ -n "$d" ] || continue
+        [ -d "$d" ] || continue
+        if delete_contents "$d"; then
+            echo "Application data deleted: $d"
+        else
+            echo "Some application data in $d could not be removed; the platform keeps this directory."
+        fi
+    done
+else
+    echo "Keeping application data for future reinstallation."
+fi
+
+exit 0

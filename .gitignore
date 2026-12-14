@@ -1,0 +1,11 @@
+# 构建产物
+*.fpk
+!fndepot/nikondock/*.fpk
+node_modules/
+.DS_Store
+
+# 本地开发
+.devtest/
+__pycache__/
+*.pyc
+.venv/

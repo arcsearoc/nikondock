@@ -1,0 +1,42 @@
+{
+  "schema_version": "2",
+  "source_info": {
+    "name": "NikonDock 应用源",
+    "author": "xiaohei",
+    "homepage": "https://github.com/xiaohei/飞牛-插件",
+    "description": "尼康相机照片导入飞牛 fnOS 的第三方应用源。"
+  },
+  "apps": {
+    "nikondock": {
+      "display_name": "NikonDock",
+      "desc": "尼康相机照片导入工具：USB（MTP）直连、SD 卡读卡器、网页上传三种方式把照片按 EXIF 拍摄时间自动归档到飞牛照片库，支持 NEF/NRW 等 RAW 与 JPEG/视频，自动去重。",
+      "platform": [
+        "all"
+      ],
+      "categories": [
+        "照片工具"
+      ],
+      "icon_url": "./nikondock/ICON.PNG",
+      "bug_report_url": "https://github.com/xiaohei/飞牛-插件/issues",
+      "maintainer": "xiaohei",
+      "maintainer_url": "https://github.com/xiaohei/飞牛-插件",
+      "run_as": "package",
+      "install_type": "",
+      "is_docker": true,
+      "service_port": "${APP_PORT}",
+      "releases": {
+        "1.0.0": {
+          "changelog": "首个版本：USB/SD 卡/上传三种导入方式，EXIF 自动归档，去重，缩略图。",
+          "packages": {
+            "all": {
+              "download_url": "./nikondock/nikondock.fpk"
+            }
+          },
+          "os_min_version": "1.1.8"
+        }
+      },
+      "distributor": "xiaohei",
+      "distributor_url": "https://github.com/xiaohei/飞牛-插件"
+    }
+  }
+}

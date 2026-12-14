@@ -1,0 +1,7 @@
+#!/bin/bash
+
+### This script is called after the user change environment variables in application setting page.
+###
+### 本脚本以**包用户**身份运行，不在 docker 组时执行 docker 一律 permission denied，
+### 且平台会检查其退出码；配置变更生效由 cmd/main（root）负责。
+exit 0

@@ -1,0 +1,13 @@
+{
+  ".url": {
+    "nikondock.Application": {
+      "title": "NikonDock",
+      "icon": "images/icon_{0}.png",
+      "type": "iframe",
+      "protocol": "http",
+      "port": "${APP_PORT}",
+      "url": "/",
+      "allUsers": false
+    }
+  }
+}
